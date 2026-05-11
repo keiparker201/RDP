@@ -1,0 +1,137 @@
+# ============================================
+# RDP GAMING SETUP - RYZEN 5 5600G
+# RAM 16GB | NVME 512GB
+# WINDOWS 11 PRO
+# ============================================
+
+Write-Host "==================================="
+Write-Host " MEMULAI SETUP RDP GAMING "
+Write-Host "==================================="
+
+# ============================================
+# ENABLE REMOTE DESKTOP
+# ============================================
+
+Write-Host "Mengaktifkan RDP..."
+
+Set-ItemProperty `
+-Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' `
+-Name "fDenyTSConnections" `
+-Value 0
+
+Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+
+# ============================================
+# BUAT USER RDP
+# ============================================
+
+$username = "gamingrdp"
+$password = "GamingRDP123!"
+
+Write-Host "Membuat user RDP..."
+
+net user $username $password /add
+net localgroup administrators $username /add
+
+# ============================================
+# INSTALL CHOCOLATEY
+# ============================================
+
+Write-Host "Install Chocolatey..."
+
+Set-ExecutionPolicy Bypass -Scope Process -Force
+
+[System.Net.ServicePointManager]::SecurityProtocol = `
+[System.Net.ServicePointManager]::SecurityProtocol -bor 3072
+
+iex ((New-Object System.Net.WebClient).DownloadString(
+'https://community.chocolatey.org/install.ps1'))
+
+# ============================================
+# INSTALL APLIKASI GAMING
+# ============================================
+
+Write-Host "Install aplikasi gaming..."
+
+choco install googlechrome -y
+choco install steam -y
+choco install discord -y
+choco install 7zip -y
+choco install vlc -y
+
+# ============================================
+# DOWNLOAD PARSEC
+# ============================================
+
+Write-Host "Download Parsec..."
+
+Invoke-WebRequest `
+-Uri "https://builds.parsecgaming.com/package/parsec-windows.exe" `
+-OutFile "$env:TEMP\parsec.exe"
+
+Start-Process "$env:TEMP\parsec.exe"
+
+# ============================================
+# OPTIMASI GAMING
+# ============================================
+
+Write-Host "Optimasi gaming..."
+
+powercfg -setactive SCHEME_MIN
+
+# Disable SysMain
+Stop-Service SysMain -Force
+Set-Service SysMain -StartupType Disabled
+
+# Disable Xbox DVR
+reg add `
+"HKCU\Software\Microsoft\Windows\CurrentVersion\GameDVR" `
+/v AppCaptureEnabled `
+/t REG_DWORD `
+/d 0 `
+/f
+
+reg add `
+"HKCU\System\GameConfigStore" `
+/v GameDVR_Enabled `
+/t REG_DWORD `
+/d 0 `
+/f
+
+# ============================================
+# NETWORK OPTIMIZATION
+# ============================================
+
+Write-Host "Optimasi network..."
+
+netsh int tcp set global autotuninglevel=normal
+
+# ============================================
+# INFO IP
+# ============================================
+
+Write-Host "Mengambil IP publik..."
+
+try {
+    $ip = (Invoke-WebRequest -uri "https://api.ipify.org").Content
+    Write-Host "IP PUBLIC: $ip"
+}
+catch {
+    Write-Host "Tidak bisa mengambil IP publik"
+}
+
+# ============================================
+# SELESAI
+# ============================================
+
+Write-Host ""
+Write-Host "==================================="
+Write-Host " RDP GAMING BERHASIL DIAKTIFKAN "
+Write-Host "==================================="
+Write-Host ""
+Write-Host "Username : $username"
+Write-Host "Password : $password"
+Write-Host ""
+Write-Host "Gunakan aplikasi Remote Desktop"
+Write-Host "atau Parsec untuk koneksi."
+Write-Host ""
